@@ -47,8 +47,8 @@ What it found, on that cohort:
 
 Every row prints the fee band (0.05%–1.00%), the exit size the pool absorbs at 2% impact, and the days
 of its own volume it holds. The board is one self-contained HTML file; `python3 -m replay verify`
-replays the entire cohort from shipped data with no API key and no network and matches the study figure
-for figure. Python standard library only.
+replays every pool that carries economics (141 of the 227) from shipped data with no API key and no
+network, and matches the study figure for figure; the other 86 report why they have nothing to replay. Python standard library only.
 
 Data provided by CoinGecko (Onchain / GeckoTerminal). Token state read from Solana mainnet RPC.
 ```

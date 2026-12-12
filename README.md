@@ -18,6 +18,7 @@ fee APR on today's TVL — and today's TVL is the part that survived.
 | Track | Long Tail: Trading & Financial Markets with CoinGecko Data |
 | Cohort | 496 Solana pools born 2026-11-11 15:46 → 2026-11-12 15:41 UTC (every pool CoinGecko still indexes from that day) |
 | Replayed | 227 pools (141 with full economics, 86 too far gone to price) · 269 bonding-curve venues excluded, counted |
+| Live | https://naiergg.github.io/pool-replay/ |
 | Runtime | Python 3.10+ standard library only. No dependencies, no build step |
 | Data | CoinGecko API (Onchain / GeckoTerminal) + Solana mainnet JSON-RPC |
 
