@@ -109,6 +109,7 @@
         <option value="dead">dead</option>
       </select>
       <span class="count" id="count"></span>
+      <button id="all" style="background:var(--panel2);border:1px solid var(--line);color:var(--dim);border-radius:8px;padding:7px 12px;font-size:12px;cursor:pointer">show all</button>
     </div>
     <table>
       <thead><tr>
@@ -162,6 +163,8 @@ const fmtAge = h => h == null ? "—" : h < 48 ? h.toFixed(0) + "h" : (h/24).toF
 const day = ts => new Date(ts*1000).toISOString().slice(0,10);
 
 let sortKey = "lp_x", sortDir = -1;
+// `?rows=40` renders a shorter table (phones, screenshots); the default is every pool.
+const ROW_LIMIT = Number(new URLSearchParams(location.search).get("rows")) || 60;
 
 function init(){
   const s = DATA.study, c = DATA.cohort;
@@ -199,6 +202,7 @@ function init(){
     `reproduce with <span class="mono">python3 -m replay scan --window ${DATA.window}</span> (needs a key) or <span class="mono">python3 -m replay verify</span> (no key, no network).`;
 
   renderRows();
+  document.getElementById("all").addEventListener("click", () => { window.__all = true; renderRows(); });
   document.getElementById("q").addEventListener("input", renderRows);
   document.getElementById("status").addEventListener("change", renderRows);
   document.querySelectorAll("th[data-sort]").forEach(th => th.addEventListener("click", () => {
@@ -225,7 +229,9 @@ function renderRows(){
     if (typeof va === "string") return sortDir * va.localeCompare(vb);
     return sortDir * ((va||0) - (vb||0));
   });
-  document.getElementById("count").textContent = `${rows.length} of ${DATA.pools.length} pools`;
+  document.getElementById("count").textContent = `${rows.length} of ${DATA.pools.length} pools` + ((!window.__all && ROW_LIMIT && rows.length >= ROW_LIMIT) ? ` · first ${ROW_LIMIT} shown` : "");
+  const limit = window.__all ? 0 : ROW_LIMIT;
+  if (limit) rows = rows.slice(0, limit);
   document.getElementById("rows").innerHTML = rows.map(p => `
     <tr data-address="${p.address}">
       <td class="l"><div class="pool"><span class="nm">${escapeHtml(p.name||"?")}</span><span class="dx">${p.dex}</span></div></td>
