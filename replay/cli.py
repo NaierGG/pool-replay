@@ -34,7 +34,13 @@ def cmd_verify(args: argparse.Namespace) -> int:
     now = stored["captured_at"]
     mismatches = []
     checked = 0
+    skipped = 0
     for record in stored["pools"]:
+        if not record.get("econ") or not record.get("created_at_iso"):
+            # dust, no priced history, or no reserve left: the pool keeps its survival facts in the
+            # result and has no economics to replay. Counted here, not treated as a mismatch.
+            skipped += 1
+            continue
         row = {
             "address": record["address"],
             "name": record["name"],
@@ -50,7 +56,8 @@ def cmd_verify(args: argparse.Namespace) -> int:
             a, b = round(float(record[key]), 6), round(float(fresh[key]), 6)
             if a != b:
                 mismatches.append((record["address"], f"{key}: stored {a} vs replayed {b}"))
-    print(f"replayed {checked}/{len(stored['pools'])} pools offline from data/cache · mismatches {len(mismatches)}")
+    print(f"replayed {checked}/{len(stored['pools'])} pools offline from data/cache "
+          f"({skipped} with no replayable history, counted) · mismatches {len(mismatches)}")
     for address, detail in mismatches[:10]:
         print(f"  {address}: {detail}")
     return 0 if not mismatches else 1

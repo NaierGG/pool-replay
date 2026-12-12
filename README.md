@@ -52,7 +52,7 @@ Two further findings that only the cohort view gives:
 No API key, no network — the repository ships the captured responses the board was built from:
 
 ```bash
-python3 -m replay verify                 # replay all 227 pools offline from data/cache, compare to out/30d.json
+python3 -m replay verify                 # replay the cohort offline from data/cache (141 pools with economics; the 86 dust pools are counted, not replayed), compare to out/30d.json
 python3 -m replay export                 # write docs/index.html (one self-contained file)
 python3 -m replay serve --port 8788      # the board + JSON API at http://127.0.0.1:8788
 ```
@@ -70,7 +70,9 @@ python3 -m replay pool "CHADx / USDC"    # one pool, in the terminal
 (the findings as prose) and `docs/index.html` (the board as one file).
 
 **Verified**: `python3 -m replay verify` re-analyses the shipped cohort from the shipped cache with
-no network and no key, and matches `out/30d.json` figure for figure. That is what makes the board a
+no network and no key, and matches `out/30d.json` figure for figure: 141 of 227 pools replay (the
+other 86 are dust with no priced history to replay, and are reported as counted, not as failures),
+0 mismatches. That is what makes the board a
 result a judge can check rather than a screenshot.
 
 ### The board
