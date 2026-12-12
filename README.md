@@ -13,6 +13,8 @@ fee APR on today's TVL — and today's TVL is the part that survived.
 
 | | |
 |---|---|
+| Live board | https://naiergg.github.io/pool-replay/ |
+| Video | 2:39 walkthrough, YouTube (unlisted) — https://youtu.be/IpYC78QJ1S8 |
 | Track | Long Tail: Trading & Financial Markets with CoinGecko Data |
 | Cohort | 496 Solana pools born 2026-11-11 15:46 → 2026-11-12 15:41 UTC (every pool CoinGecko still indexes from that day) |
 | Replayed | 227 pools (141 with full economics, 86 too far gone to price) · 269 bonding-curve venues excluded, counted |
@@ -80,6 +82,13 @@ result a judge can check rather than a screenshot.
 `docs/index.html` is the whole thing in one file: the KPI row, the survival strip, every pool
 (worst to best, filterable, sortable), and a drawer per pool with its LP-vs-hold curve, its
 liquidity valley, the fee band, the break-even fee, and the on-chain state of its token.
+
+### Screenshots
+
+| | |
+|---|---|
+| ![The board](screenshots/01-board.png) | ![The cohort table](screenshots/02-pools.png) |
+| ![Grouped by venue, size, mint authority](screenshots/03-groups.png) | ![One pool](screenshots/04-drawer.png) |
 
 ---
 
