@@ -170,7 +170,7 @@ function init(){
 
   const kpis = [
     ["pools replayed", s.pool_count, `${s.cohort_size} in the birth cohort · ${s.excluded_count} excluded, counted`],
-    ["still trading", fmtPct(s.alive_share, 0), `${s.status_counts.liquid||0} liquid · ${s.status_counts.trading||0} thin · ${s.status_counts.dormant||0} dormant · ${s.status_counts.dead||0} dead`],
+    ["still trading", fmtPct(s.alive_share, 0), `${s.status_counts.liquid||0} liquid · ${s.status_counts.trading||0} trading · ${s.status_counts.fading||0} fading · ${s.status_counts.dead||0} dead`],
     ["LP beat holding", fmtPct(s.lp_beats_hold_share, 0), `median LP ${fmtX(s.median_lp_x)} vs hold ${fmtX(s.median_hold_x)}`],
     ["fee needed to beat holding", s.median_breakeven_fee_pct.toFixed(2) + "%", `venues charge ${s.median_fee_rate_pct.toFixed(2)}% · band ${(s.fee_band[0]*100).toFixed(2)}–${(s.fee_band[1]*100).toFixed(2)}%`],
   ];
@@ -236,7 +236,7 @@ function renderRows(){
       <td>${fmtX(p.hold_x)}</td>
       <td class="${p.fee_growth_pct==null?'':(p.fee_growth_pct>=0?'good':'bad')}">${fmtSigned(p.fee_growth_pct)}</td>
       <td>${p.breakeven_fee_pct==null?'—':p.breakeven_fee_pct.toFixed(2)+'%'}</td>
-      <td class="l">${p.mint_authority_state?`<span class="pill ${p.mint_authority_state==='live'?'trading':p.mint_authority_state==='revoked'?'liquid':''}">${p.mint_authority_state}</span>`:'—'}</td>
+      <td class="l">${p.econ&&p.mint_authority_state?`<span class="pill ${p.mint_authority_state==='live'?'trading':'liquid'}">${p.mint_authority_state}</span>`:'—'}</td>
       <td>${fmtUSD(p.exit_2pct_usd)}</td>
       <td>${fmtAge(p.last_trade_age_hours)}</td>
       <td class="l"><span class="pill ${p.status}">${p.status}</span></td>
