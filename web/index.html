@@ -164,7 +164,8 @@ const day = ts => new Date(ts*1000).toISOString().slice(0,10);
 
 let sortKey = "lp_x", sortDir = -1;
 // `?rows=40` renders a shorter table (phones, screenshots); the default is every pool.
-const ROW_LIMIT = Number(new URLSearchParams(location.search).get("rows")) || 60;
+const ROW_MATCH = (location.search + location.hash).match(/rows=(\d+)/);
+const ROW_LIMIT = ROW_MATCH ? Number(ROW_MATCH[1]) : 60;
 
 function init(){
   const s = DATA.study, c = DATA.cohort;

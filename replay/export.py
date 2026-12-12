@@ -20,7 +20,7 @@ TEMPLATE = ROOT / "web" / "index.html"
 PLACEHOLDER = "/*__DATA__*/null"
 
 POOL_FIELDS = (
-    "address", "name", "dex", "created_at", "created_at_iso", "fee_rate", "status",
+    "address", "econ", "name", "dex", "created_at", "created_at_iso", "fee_rate", "status",
     "launch_value_usd", "value_usd", "peak_value_usd", "price_launch_usd", "price_now_usd",
     "price_multiple", "lp_x", "hold_x", "il_x", "il_pct", "fee_growth_pct", "fee_usd",
     "fee_apr_pct", "breakeven_fee_pct", "volume_total_usd", "volume_24h_usd", "age_hours",
