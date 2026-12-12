@@ -64,9 +64,9 @@ https://naiergg.github.io/pool-replay/            (GitHub Pages, /docs)
 https://htmlpreview.github.io/?https://github.com/NaierGG/pool-replay/blob/main/docs/index.html   (before Pages)
 ```
 
-**Video** — `docs/DEMO_SCRIPT.md`; 2:45, captions burned in.
+**Video** — `docs/DEMO_SCRIPT.md`; 2:39, captions burned in. Unlisted on the channel (no public post).
 ```
-(paste the YouTube/Loom link after upload)
+https://youtu.be/IpYC78QJ1S8
 ```
 
 **Track** — `Long Tail: Trading & Financial Markets with Coingecko Data`
@@ -83,7 +83,7 @@ https://htmlpreview.github.io/?https://github.com/NaierGG/pool-replay/blob/main/
 | README has "How CoinGecko API is used" / "How Solana is used" | ✅ both, with an endpoint table |
 | 2–4 screenshots | ✅ `screenshots/` |
 | data attribution where shown | ✅ board footer, brief, drawer |
-| demo video ≤3 min, public link | ⏳ upload |
+| demo video ≤3 min, public link | ✅ 2:39, unlisted YouTube — https://youtu.be/IpYC78QJ1S8 |
 | no API key committed | ✅ `.gitignore`, `.env.example`, cache holds responses only |
 | one project, one track | ✅ distinct repository, distinct question, no shared code with LongTail Radar |
 

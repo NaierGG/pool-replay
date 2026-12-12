@@ -254,6 +254,17 @@ function renderRows(){
 
 function escapeHtml(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 
+// At the top of the fee band a pool's traded volume can imply more fee income than the pool ever
+// held. The backward walk then runs out of liquidity and the multiple it returns is an artefact of
+// the floor, not a result — a billion-× number printed next to a real one is worse than saying so.
+function bandHighText(p){
+  const high = p.band && p.band.high;
+  const pct = (DATA.study.fee_band[1]*100).toFixed(2);
+  if (!high || high.truncated || !isFinite(high.lp_x) || high.lp_x > 1e4)
+    return `beyond the reconstruction's range at ${pct}% — there the volume implies more fee income than the pool ever held, so there is no multiple to quote`;
+  return `${fmtX(high.lp_x)} at ${pct}%`;
+}
+
 function chart(p){
   const w = 660, h = 210, pad = 26;
   const xs = p.series.map(d => d.t), n = p.series.length;
@@ -343,7 +354,7 @@ function openDrawer(address){
     <p class="note" style="margin-top:14px">
       ${p.bars} priced bars over ${fmtAge(p.age_hours)}. Volume traded in the pool's life: ${fmtUSD(p.volume_total_usd)} (${fmtUSD(p.volume_24h_usd)} in the last 24h).
       Fees at ${(p.fee_rate*100).toFixed(2)}%: ${fmtUSD(p.fee_usd)} on a ${fmtUSD(p.launch_value_usd)} position.
-      Under our fee band the LP multiple would be ${fmtX(p.band.low.lp_x)} at ${(DATA.study.fee_band[0]*100).toFixed(2)}% and ${fmtX(p.band.high.lp_x)} at ${(DATA.study.fee_band[1]*100).toFixed(2)}%.
+      Under our fee band the LP multiple would be ${fmtX(p.band.low.lp_x)} at ${(DATA.study.fee_band[0]*100).toFixed(2)}% and ${bandHighText(p)}.
       Last trade ${fmtAge(p.last_trade_age_hours)} ago.
     </p>
     <p class="note">

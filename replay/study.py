@@ -256,6 +256,9 @@ def analyze_pool(client: CoinGecko, row: dict, pol: dict, now: int) -> tuple[dic
         band[label] = {
             "lp_x": model.lp_multiple(band_curve, metrics["price_now_usd"]),
             "fee_growth_pct": model.fee_growth(band_curve, metrics["price_now_usd"]),
+            # past this rate the backward walk runs out of liquidity (the volume implies more fee
+            # income than the pool ever held), so the multiple is not a number to print
+            "truncated": band_curve.truncated,
         }
 
     return (
