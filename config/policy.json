@@ -1,0 +1,18 @@
+{
+  "windows": { "30d": [720, 744] },
+  "fee_rates": {
+    "pumpswap": 0.002,
+    "raydium": 0.0022,
+    "raydium-clmm": 0.0025,
+    "orca": 0.003,
+    "meteora": 0.0025,
+    "meteora-damm-v2": 0.0025,
+    "default": 0.0025
+  },
+  "fee_band": [0.0005, 0.01],
+  "liquid_reserve_usd": 5000,
+  "liquid_volume_usd_24h": 1000,
+  "min_bars": 3,
+  "min_launch_value_usd": 50,
+  "cohort_pages": 30
+}

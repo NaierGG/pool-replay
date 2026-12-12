@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pool Replay — what a dollar of Solana liquidity actually earned</title>
+<style>
+  :root{
+    --bg:#07090c; --panel:#0d1117; --panel2:#111823; --line:#1d2836; --text:#e6edf3;
+    --dim:#8b98a9; --faint:#5b6779; --good:#3fb950; --bad:#f85149; --warn:#d29922; --acc:#58a6ff; --acc2:#a371f7;
+    --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif}
+  a{color:var(--acc);text-decoration:none} a:hover{text-decoration:underline}
+  .wrap{max-width:1180px;margin:0 auto;padding:26px 22px 80px}
+  header{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;border-bottom:1px solid var(--line);padding-bottom:18px;flex-wrap:wrap}
+  .brand{display:flex;gap:12px;align-items:center}
+  .mark{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#1f6feb,#a371f7);display:grid;place-items:center;font-weight:700}
+  h1{font-size:20px;margin:0;letter-spacing:-.2px}
+  .sub{color:var(--dim);font-size:12.5px;margin-top:3px}
+  .meta{color:var(--faint);font-size:11.5px;text-align:right;font-family:var(--mono)}
+  .hero{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0 8px}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .kpi .k{color:var(--faint);font-size:11px;text-transform:uppercase;letter-spacing:.07em}
+  .kpi .v{font-size:26px;font-weight:650;margin-top:6px;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+  .kpi .n{color:var(--dim);font-size:11.5px;margin-top:4px}
+  .bad{color:var(--bad)} .good{color:var(--good)} .warnc{color:var(--warn)}
+  section{margin-top:26px}
+  h2{font-size:13px;text-transform:uppercase;letter-spacing:.09em;color:var(--dim);margin:0 0 12px}
+  .finds{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 18px}
+  .finds li{margin:11px 0;color:#cfd8e3}
+  .finds b{color:#fff}
+  .strip{display:flex;height:26px;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+  .strip div{display:grid;place-items:center;font-size:11px;color:#04070a;font-weight:600}
+  .legend{display:flex;gap:16px;margin-top:8px;color:var(--dim);font-size:11.5px;flex-wrap:wrap}
+  .legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th{text-align:right;color:var(--faint);font-weight:500;padding:8px 9px;border-bottom:1px solid var(--line);font-size:11px;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;cursor:pointer;user-select:none}
+  th:first-child,td:first-child{text-align:left}
+  th.l,td.l{text-align:left}
+  td{padding:8px 9px;border-bottom:1px solid #131a24;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+  tbody tr{cursor:pointer}
+  tbody tr:hover{background:#0f1620}
+  .pool{display:flex;flex-direction:column}
+  .pool .nm{font-weight:600;color:#e9f0f7}
+  .pool .dx{color:var(--faint);font-size:10.5px;font-family:var(--mono)}
+  .pill{display:inline-block;padding:1px 7px;border-radius:20px;font-size:10.5px;border:1px solid var(--line);color:var(--dim)}
+  .pill.liquid{color:var(--good);border-color:#1c3a24;background:#0d1f14}
+  .pill.trading{color:var(--acc);border-color:#16324f;background:#0b1a29}
+  .pill.fading{color:var(--warn);border-color:#3a2f12;background:#1b1708}
+  .pill.dead{color:var(--bad);border-color:#3d1a1a;background:#1e0e0e}
+  .tools{display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+  input[type=search],select{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:7px 10px;font-size:12.5px}
+  .count{color:var(--faint);font-size:11.5px;margin-left:auto;font-family:var(--mono)}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .card h3{margin:0 0 10px;font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:.07em}
+  footer{margin-top:36px;border-top:1px solid var(--line);padding-top:14px;color:var(--faint);font-size:11.5px}
+  .drawer{position:fixed;inset:0;background:rgba(3,5,8,.72);display:none;z-index:10;backdrop-filter:blur(2px)}
+  .drawer.open{display:block}
+  .sheet{position:absolute;right:0;top:0;bottom:0;width:min(760px,96vw);background:#0a0e14;border-left:1px solid var(--line);overflow-y:auto;padding:22px 24px 60px}
+  .sheet h3{font-size:19px;margin:0}
+  .close{position:sticky;top:0;float:right;background:var(--panel2);border:1px solid var(--line);color:var(--dim);border-radius:8px;padding:4px 10px;cursor:pointer}
+  .kv{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+  .kv div{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:9px 11px}
+  .kv .k{color:var(--faint);font-size:10.5px;text-transform:uppercase;letter-spacing:.05em}
+  .kv .v{font-size:15px;font-weight:600;margin-top:3px;font-variant-numeric:tabular-nums}
+  .note{color:var(--dim);font-size:12px}
+  .mono{font-family:var(--mono);font-size:11.5px;color:var(--dim);word-break:break-all}
+  @media(max-width:860px){.hero{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="mark">↺</div>
+      <div>
+        <h1>Pool Replay</h1>
+        <div class="sub">What a dollar of Solana liquidity actually earned — every pool born on one day, dead ones included.</div>
+      </div>
+    </div>
+    <div class="meta" id="meta"></div>
+  </header>
+
+  <div class="hero" id="hero"></div>
+
+  <section>
+    <h2>What the cohort says</h2>
+    <ul class="finds" id="finds"></ul>
+  </section>
+
+  <section>
+    <h2>Survival of the birth cohort</h2>
+    <div class="strip" id="strip"></div>
+    <div class="legend" id="legend"></div>
+  </section>
+
+  <section>
+    <h2>Every pool, worst to best</h2>
+    <div class="tools">
+      <input id="q" type="search" placeholder="filter by name or venue" size="26">
+      <select id="status">
+        <option value="">all statuses</option>
+        <option value="liquid">liquid</option>
+        <option value="trading">trading</option>
+        <option value="fading">fading</option>
+        <option value="dead">dead</option>
+      </select>
+      <span class="count" id="count"></span>
+    </div>
+    <table>
+      <thead><tr>
+        <th class="l" data-sort="name">pool</th>
+        <th data-sort="created_at">born</th>
+        <th data-sort="launch_value_usd">liquidity at birth</th>
+        <th data-sort="value_usd">now</th>
+        <th data-sort="lp_x">LP ×</th>
+        <th data-sort="hold_x">hold ×</th>
+        <th data-sort="fee_growth_pct">fees</th>
+        <th data-sort="breakeven_fee_pct">fee needed</th>
+        <th class="l" data-sort="mint_authority_state">mint auth</th>
+        <th data-sort="exit_2pct_usd">exit @2%</th>
+        <th data-sort="last_trade_age_hours">last trade</th>
+        <th class="l" data-sort="status">status</th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </section>
+
+  <section class="grid2">
+    <div class="card"><h3>By venue</h3><div id="bydex"></div></div>
+    <div class="card"><h3>By the liquidity the pool reached</h3><div id="bysize"></div></div>
+    <div class="card"><h3>By the token's on-chain mint authority</h3><div id="byauth"></div></div>
+  </section>
+
+  <section class="card">
+    <h3>How to read this</h3>
+    <p class="note">
+      <b>LP ×</b> is what one dollar deposited at the pool's birth is worth now, fees included, as a full-range position.
+      <b>hold ×</b> is the same dollar left as half the token, half the quote asset. <b>fee needed</b> is the fee rate, as a share of
+      volume, at which this pool's liquidity would exactly have matched holding — computed from the pool's own price and volume path, so it
+      tests our fee assumption instead of relying on it. Launch liquidity is reconstructed by walking the pool's history backwards from the
+      reserve measured at capture; today's reserve is measured. Pools whose liquidity is gone, whose price history has fewer than three
+      priced bars, or which sit on a bonding curve (no LP exists) are excluded with the reason counted in the brief.
+    </p>
+  </section>
+
+  <footer id="foot"></footer>
+</div>
+
+<div class="drawer" id="drawer"><div class="sheet" id="sheet"></div></div>
+
+<script>
+const DATA = /*__DATA__*/null;
+const fmtUSD = v => v == null ? "—" : v >= 1e6 ? "$" + (v/1e6).toFixed(2) + "M" : v >= 1e3 ? "$" + (v/1e3).toFixed(1) + "k" : "$" + Math.round(v);
+const fmtX = v => v == null ? "—" : "×" + (v >= 1000 ? v.toExponential(2) : v.toFixed(3));
+const fmtPct = (v, d=1) => v == null ? "—" : (v*100).toFixed(d) + "%";
+const fmtSigned = (v, d=1) => v == null ? "—" : (v >= 0 ? "+" : "") + (v*100).toFixed(d) + "%";
+const fmtAge = h => h == null ? "—" : h < 48 ? h.toFixed(0) + "h" : (h/24).toFixed(0) + "d";
+const day = ts => new Date(ts*1000).toISOString().slice(0,10);
+
+let sortKey = "lp_x", sortDir = -1;
+
+function init(){
+  const s = DATA.study, c = DATA.cohort;
+  document.getElementById("meta").innerHTML =
+    `captured ${DATA.captured_at_iso}<br>birth window ${c.age_hours[0]}–${c.age_hours[1]}h before capture<br>${s.pool_count} pools replayed · ${s.cohort_size} in cohort`;
+
+  const kpis = [
+    ["pools replayed", s.pool_count, `${s.cohort_size} in the birth cohort · ${s.excluded_count} excluded, counted`],
+    ["still trading", fmtPct(s.alive_share, 0), `${s.status_counts.liquid||0} liquid · ${s.status_counts.trading||0} thin · ${s.status_counts.dormant||0} dormant · ${s.status_counts.dead||0} dead`],
+    ["LP beat holding", fmtPct(s.lp_beats_hold_share, 0), `median LP ${fmtX(s.median_lp_x)} vs hold ${fmtX(s.median_hold_x)}`],
+    ["fee needed to beat holding", s.median_breakeven_fee_pct.toFixed(2) + "%", `venues charge ${s.median_fee_rate_pct.toFixed(2)}% · band ${(s.fee_band[0]*100).toFixed(2)}–${(s.fee_band[1]*100).toFixed(2)}%`],
+  ];
+  document.getElementById("hero").innerHTML = kpis.map(([k,v,n]) =>
+    `<div class="kpi"><div class="k">${k}</div><div class="v ${k==="still trading"?'bad':k==="LP beat holding"?'warnc':''}">${v}</div><div class="n">${n}</div></div>`).join("");
+
+  document.getElementById("finds").innerHTML = DATA.findings.map(f => `<li>${f}</li>`).join("");
+
+  const order = [["liquid","#3fb950"],["trading","#58a6ff"],["fading","#d29922"],["dead","#f85149"]];
+  const total = s.pool_count;
+  document.getElementById("strip").innerHTML = order.map(([k,col]) => {
+    const n = s.status_counts[k] || 0;
+    return n ? `<div style="width:${n/total*100}%;background:${col}">${n/total>0.06?n:""}</div>` : "";
+  }).join("");
+  document.getElementById("legend").innerHTML = order.map(([k,col]) => {
+    const n = s.status_counts[k] || 0;
+    const label = {liquid:"liquid (≥$5k and ≥$1k/day)",trading:"trading below those floors",fading:"no trade today, traded this week",dead:"no trade in 7 days"}[k];
+    return `<span><i style="background:${col}"></i>${label} · ${n}</span>`;
+  }).join("");
+
+  document.getElementById("bydex").innerHTML = tableOf(s.by_dex);
+  if (s.by_mint_authority) document.getElementById("byauth").innerHTML = tableOf(s.by_mint_authority);
+  document.getElementById("bysize").innerHTML = tableOf(s.by_size, true);
+  document.getElementById("foot").innerHTML =
+    `Data provided by <a href="https://www.coingecko.com/en/api">CoinGecko</a> · On-chain data provided by <a href="https://www.geckoterminal.com">GeckoTerminal</a> · ` +
+    `reproduce with <span class="mono">python3 -m replay scan --window ${DATA.window}</span> (needs a key) or <span class="mono">python3 -m replay verify</span> (no key, no network).`;
+
+  renderRows();
+  document.getElementById("q").addEventListener("input", renderRows);
+  document.getElementById("status").addEventListener("change", renderRows);
+  document.querySelectorAll("th[data-sort]").forEach(th => th.addEventListener("click", () => {
+    const k = th.dataset.sort;
+    sortDir = sortKey === k ? -sortDir : (k === "name" || k === "status" ? 1 : -1);
+    sortKey = k; renderRows();
+  }));
+  document.getElementById("drawer").addEventListener("click", e => { if (e.target.id === "drawer") closeDrawer(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeDrawer(); });
+}
+
+function tableOf(rows, fee){
+  return `<table><thead><tr><th class="l">group</th><th>pools</th><th>trading</th><th>LP ×</th><th>hold ×</th><th>beat hold</th>${fee?"<th>fee needed</th>":""}</tr></thead><tbody>` +
+    rows.map(r => `<tr><td class="l">${r.label}</td><td>${r.n}</td><td>${fmtPct(r.alive_share,0)}</td><td>${fmtX(r.median_lp_x)}</td><td>${fmtX(r.median_hold_x)}</td><td>${fmtPct(r.lp_beats_hold_share,0)}</td>${fee?`<td>${r.median_breakeven_fee_pct.toFixed(2)}%</td>`:""}</tr>`).join("") +
+    `</tbody></table>`;
+}
+
+function renderRows(){
+  const q = document.getElementById("q").value.toLowerCase();
+  const st = document.getElementById("status").value;
+  let rows = DATA.pools.filter(p => (!st || p.status === st) && (!q || (p.name||"").toLowerCase().includes(q) || (p.dex||"").includes(q)));
+  rows.sort((a,b) => {
+    const va = a[sortKey], vb = b[sortKey];
+    if (typeof va === "string") return sortDir * va.localeCompare(vb);
+    return sortDir * ((va||0) - (vb||0));
+  });
+  document.getElementById("count").textContent = `${rows.length} of ${DATA.pools.length} pools`;
+  document.getElementById("rows").innerHTML = rows.map(p => `
+    <tr data-address="${p.address}">
+      <td class="l"><div class="pool"><span class="nm">${escapeHtml(p.name||"?")}</span><span class="dx">${p.dex}</span></div></td>
+      <td>${p.created_at_iso ? p.created_at_iso.slice(5,10) : "—"}</td>
+      <td>${fmtUSD(p.launch_value_usd)}</td>
+      <td>${fmtUSD(p.value_usd)}</td>
+      <td class="${p.lp_x==null?'':(p.lp_x>=1?'good':'bad')}">${p.lp_x==null?'<span style="color:#5b6779">no history</span>':fmtX(p.lp_x)}</td>
+      <td>${fmtX(p.hold_x)}</td>
+      <td class="${p.fee_growth_pct==null?'':(p.fee_growth_pct>=0?'good':'bad')}">${fmtSigned(p.fee_growth_pct)}</td>
+      <td>${p.breakeven_fee_pct==null?'—':p.breakeven_fee_pct.toFixed(2)+'%'}</td>
+      <td class="l">${p.mint_authority_state?`<span class="pill ${p.mint_authority_state==='live'?'trading':p.mint_authority_state==='revoked'?'liquid':''}">${p.mint_authority_state}</span>`:'—'}</td>
+      <td>${fmtUSD(p.exit_2pct_usd)}</td>
+      <td>${fmtAge(p.last_trade_age_hours)}</td>
+      <td class="l"><span class="pill ${p.status}">${p.status}</span></td>
+    </tr>`).join("");
+  document.querySelectorAll("#rows tr").forEach(tr => tr.addEventListener("click", () => openDrawer(tr.dataset.address)));
+}
+
+function escapeHtml(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+function chart(p){
+  const w = 660, h = 210, pad = 26;
+  const xs = p.series.map(d => d.t), n = p.series.length;
+  if (n < 2) return "";
+  const lo = Math.min(...p.series.map(d => Math.min(d.lp, d.hold))), hi = Math.max(...p.series.map(d => Math.max(d.lp, d.hold)));
+  const yMin = Math.min(lo, 0.9) * 0.98, yMax = Math.max(hi, 1.02) * 1.02;
+  const X = i => pad + (w - 2*pad) * (i/(n-1));
+  const Y = v => h - pad - (h - 2*pad) * ((v - yMin)/(yMax - yMin));
+  const path = key => p.series.map((d,i) => `${i?"L":"M"}${X(i).toFixed(1)},${Y(d[key]).toFixed(1)}`).join("");
+  const area = p.series.map((d,i) => `${i?"L":"M"}${X(i).toFixed(1)},${Y(d.tvl/Math.max(p.series[0].tvl,1e-9)* (p.launch_value_usd>0?1:1)).toFixed(1)}`).join("");
+  const grid = [0.25,0.5,0.75,1].map(f => { const v = yMin + (yMax-yMin)*f; return `<line x1="${pad}" x2="${w-pad}" y1="${Y(v)}" y2="${Y(v)}" stroke="#182231"/><text x="${pad-6}" y="${Y(v)+3}" fill="#4c5768" font-size="9" text-anchor="end">${v.toFixed(1)}</text>`; }).join("");
+  const base = `<line x1="${pad}" x2="${w-pad}" y1="${Y(1)}" y2="${Y(1)}" stroke="#31405a" stroke-dasharray="3 3"/>`;
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" style="background:#080c12;border:1px solid #182231;border-radius:10px">
+    ${grid}${base}
+    <path d="${path("lp")}" fill="none" stroke="#58a6ff" stroke-width="2"/>
+    <path d="${path("hold")}" fill="none" stroke="#a371f7" stroke-width="1.6" stroke-dasharray="4 3"/>
+    <text x="${pad+4}" y="14" fill="#58a6ff" font-size="10">LP (fees included)</text>
+    <text x="${pad+150}" y="14" fill="#a371f7" font-size="10">holding the basket</text>
+    <text x="${w-pad}" y="${h-6}" fill="#4c5768" font-size="9" text-anchor="end">${day(xs[0])} → ${day(xs[n-1])}</text>
+  </svg>`;
+}
+
+function valleyChart(p){
+  const w = 660, h = 120, pad = 26, n = p.series.length;
+  if (n < 2) return "";
+  const lo = Math.min(...p.series.map(d => d.tvl)), hi = Math.max(...p.series.map(d => d.tvl));
+  const X = i => pad + (w - 2*pad) * (i/(n-1));
+  const Y = v => h - 18 - (h - 30) * ((v - lo)/Math.max(hi - lo, 1e-9));
+  const pts = p.series.map((d,i) => `${i?"L":"M"}${X(i).toFixed(1)},${Y(d.tvl).toFixed(1)}`).join("");
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" style="background:#080c12;border:1px solid #182231;border-radius:10px">
+    <path d="${pts} L${X(n-1)},${h-18} L${pad},${h-18} Z" fill="rgba(248,81,73,.10)" stroke="none"/>
+    <path d="${pts}" fill="none" stroke="#f0883e" stroke-width="1.8"/>
+    <text x="${pad+4}" y="13" fill="#f0883e" font-size="10">pool liquidity (reconstructed, measured at capture)</text>
+    <text x="${pad}" y="${h-4}" fill="#4c5768" font-size="9">peak ${fmtUSD(hi)} · now ${fmtUSD(lo===p.series[n-1].tvl?lo:p.series[n-1].tvl)}</text>
+  </svg>`;
+}
+
+function openDrawer(address){
+  const p = DATA.pools.find(x => x.address === address);
+  if (!p) return;
+  if (!p.econ) {
+    document.getElementById("sheet").innerHTML = `
+      <button class="close" onclick="closeDrawer()">close ✕</button>
+      <h3>${escapeHtml(p.name)}</h3>
+      <div class="note">${p.dex} · born ${p.created_at_iso} · <span class="pill ${p.status}">${p.status}</span></div>
+      <div class="mono">${p.address}</div>
+      <div class="kv">
+        <div><div class="k">liquidity now</div><div class="v">${fmtUSD(p.value_usd)}</div></div>
+        <div><div class="k">volume traded in its life</div><div class="v">${fmtUSD(p.volume_total_usd)}</div></div>
+        <div><div class="k">last trade</div><div class="v">${fmtAge(p.last_trade_age_hours)} ago</div></div>
+      </div>
+      <p class="note">No economics to replay: ${escapeHtml(p.note||"nothing measurable left")}. It is still counted in the survival numbers — that is the finding.</p>
+      <p class="note"><a href="${p.links.geckoterminal}" target="_blank" rel="noopener">GeckoTerminal ↗</a> · <a href="${p.links.solscan}" target="_blank" rel="noopener">Solscan ↗</a></p>`;
+    document.getElementById("drawer").classList.add("open");
+    return;
+  }
+  const cut = (label) => {
+    const c = p.cuts[label];
+    return c ? `<div><div class="k">${label} LP / hold</div><div class="v">${fmtX(c.lp_x)} <span style="color:#8b98a9;font-size:11px">vs ${fmtX(c.hold_x)}</span></div></div>` : "";
+  };
+  document.getElementById("sheet").innerHTML = `
+    <button class="close" onclick="closeDrawer()">close ✕</button>
+    <h3>${escapeHtml(p.name)}</h3>
+    <div class="note">${p.dex} · born ${p.created_at_iso} · <span class="pill ${p.status}">${p.status}</span></div>
+    <div class="mono">${p.address}</div>
+    <div class="kv">
+      <div><div class="k">liquidity at birth</div><div class="v">${fmtUSD(p.launch_value_usd)}</div></div>
+      <div><div class="k">liquidity now</div><div class="v">${fmtUSD(p.value_usd)}</div></div>
+      <div><div class="k">peak liquidity</div><div class="v">${fmtUSD(p.peak_value_usd)}</div></div>
+      <div><div class="k">LP ×</div><div class="v ${p.lp_x>=1?'good':'bad'}">${fmtX(p.lp_x)}</div></div>
+      <div><div class="k">hold ×</div><div class="v">${fmtX(p.hold_x)}</div></div>
+      <div><div class="k">impermanent loss</div><div class="v bad">${fmtSigned(p.il_pct)}</div></div>
+      <div><div class="k">fees earned (of position)</div><div class="v good">${fmtSigned(p.fee_growth_pct)}</div></div>
+      <div><div class="k">fee needed to beat hold</div><div class="v">${p.breakeven_fee_pct.toFixed(2)}%</div></div>
+      <div><div class="k">this venue charges</div><div class="v">${(p.fee_rate*100).toFixed(2)}%</div></div>
+      ${cut("24h")}${cut("7d")}${cut("30d")}
+      <div><div class="k">exit at 2% impact</div><div class="v">${fmtUSD(p.exit_2pct_usd)}</div></div>
+      <div><div class="k">24h volume</div><div class="v">${fmtUSD(p.volume_24h_usd)}</div></div>
+      <div><div class="k">days of volume held</div><div class="v">${p.days_of_volume==null?"∞":p.days_of_volume.toFixed(2)}</div></div>
+      <div><div class="k">mint authority (on chain)</div><div class="v">${p.token?p.token.mint_authority:"—"}</div></div>
+      <div><div class="k">freeze authority</div><div class="v">${p.token?p.token.freeze_authority:"—"}</div></div>
+      <div><div class="k">token program</div><div class="v" style="font-size:12px">${p.token&&p.token.program?p.token.program:"—"}</div></div>
+    </div>
+    ${chart(p)}
+    <div style="height:10px"></div>
+    ${valleyChart(p)}
+    <p class="note" style="margin-top:14px">
+      ${p.bars} priced bars over ${fmtAge(p.age_hours)}. Volume traded in the pool's life: ${fmtUSD(p.volume_total_usd)} (${fmtUSD(p.volume_24h_usd)} in the last 24h).
+      Fees at ${(p.fee_rate*100).toFixed(2)}%: ${fmtUSD(p.fee_usd)} on a ${fmtUSD(p.launch_value_usd)} position.
+      Under our fee band the LP multiple would be ${fmtX(p.band.low.lp_x)} at ${(DATA.study.fee_band[0]*100).toFixed(2)}% and ${fmtX(p.band.high.lp_x)} at ${(DATA.study.fee_band[1]*100).toFixed(2)}%.
+      Last trade ${fmtAge(p.last_trade_age_hours)} ago.
+    </p>
+    <p class="note">
+      <a href="${p.links.geckoterminal}" target="_blank" rel="noopener">GeckoTerminal ↗</a> ·
+      <a href="${p.links.solscan}" target="_blank" rel="noopener">Solscan ↗</a>
+    </p>`;
+  document.getElementById("drawer").classList.add("open");
+}
+function closeDrawer(){ document.getElementById("drawer").classList.remove("open"); }
+
+init();
+</script>
+</body>
+</html>
